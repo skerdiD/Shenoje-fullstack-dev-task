@@ -7,6 +7,7 @@ import {
   listSharedNotes,
   getNoteDetails,
   editNote,
+  trashNote,
 } from '../controllers/notes.controller.js';
 
 const router = Router();
@@ -18,5 +19,6 @@ router.get('/shared', listSharedNotes);
 router.get('/:id', getNoteDetails);
 
 router.patch('/:id', editNote);
+router.delete('/:id', trashNote);
 
 export default router;
