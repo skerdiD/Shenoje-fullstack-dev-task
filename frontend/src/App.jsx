@@ -49,7 +49,7 @@ const router = createBrowserRouter([
       { path: 'notes/shared', element: <NotesPage key="shared" kind="shared" /> },
       { path: 'notes/:id', element: <NotePage /> },
       { path: 'trash', element: <TrashPage /> },
-      { path: '*', element: <PlaceholderPage kind="missing" /> },
+      { path: '*', element: <PlaceholderPage /> },
     ],
   },
 ]);

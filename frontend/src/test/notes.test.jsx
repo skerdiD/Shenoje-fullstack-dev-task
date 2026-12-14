@@ -138,7 +138,7 @@ describe('List loading and errors', () => {
     api.on('GET', '/api/users', () => Promise.reject(new TypeError('Failed to fetch')));
     const { user } = await renderApp();
     expect(await screen.findByRole('alert')).toHaveTextContent('Lidhja me serverin dështoi. Ju lutemi provoni përsëri.');
-    api.on('GET', '/api/users', () => jsonResponse([]));
+    api.on('GET', '/api/users', () => jsonResponse({ success: true, users: [] }));
     await user.click(screen.getByRole('button', { name: 'Provo përsëri' }));
     expect(await screen.findByText('Nuk ka përdorues')).toBeVisible();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();

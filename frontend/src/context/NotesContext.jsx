@@ -9,7 +9,7 @@ export function NotesProvider({ userId, children }) {
   const shared = useNotesList(getSharedNotes, userId);
   const trash = useNotesList(getTrashedNotes, userId);
 
-  // Future mutations can refresh all lists and sidebar counts through one call.
+  // Mutations refresh all lists and sidebar counts through one call.
   function refreshLists() {
     own.refresh();
     shared.refresh();

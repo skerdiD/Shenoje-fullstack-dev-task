@@ -12,13 +12,11 @@ import {
 
 const router = Router();
 
-router.use(requireUser);
+router.get('/', requireUser, listOwnNotes);
+router.get('/shared', requireUser, listSharedNotes);
+router.get('/:id', requireUser, getNoteDetails);
 
-router.get('/', listOwnNotes);
-router.get('/shared', listSharedNotes);
-router.get('/:id', getNoteDetails);
-
-router.patch('/:id', editNote);
-router.delete('/:id', trashNote);
+router.patch('/:id', requireUser, editNote);
+router.delete('/:id', requireUser, trashNote);
 
 export default router;

@@ -153,6 +153,32 @@ describe('Express API integration with PostgreSQL', { concurrency: false }, () =
     ['DELETE', '/api/trash/:id'],
   ];
 
+  test('Public endpoints use success envelopes and the users list is ordered by ID', async () => {
+    const health = await call('/api/health', { userId: null });
+    assert.equal(health.success, true);
+    assert.equal(health.ok, true);
+    const result = await call('/api/users', { userId: null });
+    assert.equal(result.success, true);
+    assert.ok(result.users.some((user) => user.id === fixture.owner.id));
+    assert.deepEqual(result.users.map((user) => user.id),
+      result.users.map((user) => user.id).sort((left, right) => left - right));
+  });
+
+  test('Unexpected database failures are logged and return only a general Albanian 500 error', async (t) => {
+    const databaseError = new Error('private database detail: connection failed');
+    const queryMock = t.mock.method(pool, 'query', async () => { throw databaseError; });
+    const logMock = t.mock.method(console, 'error', () => {});
+    try {
+      await expectError('/api/health', { userId: null }, 500,
+        'Ndodhi një gabim në server. Ju lutemi provoni përsëri.');
+      assert.equal(logMock.mock.callCount(), 1);
+      assert.equal(logMock.mock.calls[0].arguments[0], databaseError);
+    } finally {
+      queryMock.mock.restore();
+      logMock.mock.restore();
+    }
+  });
+
   for (const [method, path] of protectedRoutes) {
     test(`${method} ${path} rejects a missing X-User-Id with custom 401 JSON`, async () => {
       await expectError(path.replace(':id', fixture.note.id), { method, userId: null }, 401,
@@ -184,6 +210,18 @@ describe('Express API integration with PostgreSQL', { concurrency: false }, () =
     test(`${method} ${path} returns custom 404 JSON`, async () => {
       await expectError(path, { method }, 404, 'Adresa e kërkuar nuk u gjet.');
     });
+
+    test(`${method} ${path} returns 404 without authentication or a database query`, async (t) => {
+      const queryMock = t.mock.method(pool, 'query', async () => {
+        throw new Error('Unknown routes must not query the database');
+      });
+      try {
+        await expectError(path, { method, userId: null }, 404, 'Adresa e kërkuar nuk u gjet.');
+        assert.equal(queryMock.mock.callCount(), 0);
+      } finally {
+        queryMock.mock.restore();
+      }
+    });
   }
 
   const noteIdRoutes = [
@@ -195,6 +233,11 @@ describe('Express API integration with PostgreSQL', { concurrency: false }, () =
   ];
 
   for (const [method, path] of noteIdRoutes) {
+    test(`${method} ${path('%')} rejects malformed URL encoding with custom 400 JSON`, async () => {
+      await expectError(path('%'), { method }, 400, 'Adresa e kërkesës nuk është e vlefshme.');
+      assert.deepEqual(await readNote(), fixture.note);
+    });
+
     for (const id of ['abc', '0', '-1', '1.5', '2147483648', '1 OR 1=1']) {
       test(`${method} ${path(id)} rejects invalid note IDs with custom 400 JSON`, async () => {
         await expectError(path(encodeURIComponent(id)), {

@@ -18,6 +18,14 @@ export function errorHandler(err, _req, res, next) {
     });
   }
 
+  // Express decodes route parameters before ID validation can run.
+  if (err instanceof URIError && err.status === 400) {
+    return res.status(400).json({
+      success: false,
+      message: 'Adresa e kërkesës nuk është e vlefshme.',
+    });
+  }
+
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({
       success: false,

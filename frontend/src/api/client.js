@@ -46,8 +46,10 @@ export async function apiRequest(path, { userId, body, headers, ...options } = {
   return data;
 }
 
-// The starter's public users endpoint returns an array, unlike the note endpoints.
-export const getUsers = (signal) => apiRequest('/users', { signal });
+export async function getUsers(signal) {
+  const data = await apiRequest('/users', { signal });
+  return data.users;
+}
 
 export async function getOwnNotes(userId, signal) {
   const data = await apiRequest('/notes', { userId, signal });

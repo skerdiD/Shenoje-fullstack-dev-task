@@ -66,7 +66,7 @@ export function mockApi({
     },
   };
 
-  api.on('GET', '/api/users', () => jsonResponse(users));
+  api.on('GET', '/api/users', () => jsonResponse({ success: true, users }));
   api.on('GET', '/api/notes', () => jsonResponse({ success: true, notes: own }));
   api.on('GET', '/api/notes/shared', () => jsonResponse({ success: true, notes: shared }));
   api.on('GET', '/api/trash', () => jsonResponse({ success: true, notes: trash }));

@@ -10,6 +10,7 @@ router.get('/health', async (_req, res) => {
   );
 
   res.json({
+    success: true,
     ok: true,
     ...rows[0],
   });
@@ -20,7 +21,7 @@ router.get('/users', async (_req, res) => {
     'SELECT id, name, email FROM users ORDER BY id'
   );
 
-  res.json(rows);
+  res.json({ success: true, users: rows });
 });
 
 export default router;
