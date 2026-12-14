@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useNotes } from '../context/NotesContext.jsx';
+import { useUser } from '../context/UserContext.jsx';
 import NoteCard from '../components/NoteCard.jsx';
 import PageState from '../components/PageState.jsx';
 
 export default function NotesPage({ kind }) {
+  const location = useLocation();
+  const { selectedUser } = useUser();
   const lists = useNotes();
   const { notes, loading, error, refresh } = lists[kind];
   const [search, setSearch] = useState('');
@@ -24,6 +28,9 @@ export default function NotesPage({ kind }) {
         </div>
       </header>
       <section aria-label={title} aria-busy={loading} className="p-4 md:p-6">
+        {location.state?.userId === selectedUser.id && location.state.message && (
+          <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{location.state.message}</p>
+        )}
         {loading || error ? (
           <PageState loading={loading} error={error} onRetry={refresh} />
         ) : visibleNotes.length === 0 ? (

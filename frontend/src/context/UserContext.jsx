@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getUsers } from '../api/client.js';
 
 const UserContext = createContext(null);
@@ -18,6 +18,14 @@ export function UserProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
+  const userChangeGuard = useRef(null);
+
+  const registerUserChangeGuard = useCallback((guard) => {
+    userChangeGuard.current = guard;
+    return () => {
+      if (userChangeGuard.current === guard) userChangeGuard.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,7 +61,11 @@ export function UserProvider({ children }) {
 
   function selectUser(id) {
     const user = users.find((candidate) => String(candidate.id) === String(id));
-    if (user) setSelectedUserId(user.id);
+    if (!user || user.id === selectedUserId) return;
+
+    const changeUser = () => setSelectedUserId(user.id);
+    if (userChangeGuard.current) userChangeGuard.current(changeUser);
+    else changeUser();
   }
 
   return (
@@ -61,6 +73,7 @@ export function UserProvider({ children }) {
       users,
       selectedUser: users.find((user) => user.id === selectedUserId) ?? null,
       selectUser,
+      registerUserChangeGuard,
       loading,
       error,
       refreshUsers: () => setVersion((current) => current + 1),

@@ -1,16 +1,8 @@
 import { Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-// Some browsers omit Albanian locale data and fall back to English for Intl dates.
-const monthNames = [
-  'janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor',
-  'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor',
-];
+import { formatDate } from '../utils/date.js';
 
 export default function NoteCard({ note, shared }) {
-  const meetingDate = new Date(note.meeting_at);
-  const formattedDate = `${meetingDate.getDate()} ${monthNames[meetingDate.getMonth()]} ${meetingDate.getFullYear()}`;
-
   return (
     <article className="h-full">
       <Link to={`/notes/${note.id}`} className="block h-full rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-brand-500 hover:shadow-sm">
@@ -24,7 +16,7 @@ export default function NoteCard({ note, shared }) {
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          <time dateTime={note.meeting_at}>{formattedDate}</time>
+          <time dateTime={note.meeting_at}>{formatDate(note.meeting_at)}</time>
           {' · '}{Math.ceil(note.duration_sec / 60)} min
         </p>
         {shared && <p className="mt-3 text-sm text-slate-600 wrap-anywhere">Ndarë nga <span className="font-medium">{note.owner_name}</span></p>}

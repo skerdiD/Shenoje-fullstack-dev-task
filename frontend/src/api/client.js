@@ -63,3 +63,21 @@ export async function getTrashedNotes(userId, signal) {
   const data = await apiRequest('/trash', { userId, signal });
   return data.notes;
 }
+
+export async function getNote(id, userId, signal) {
+  const data = await apiRequest(`/notes/${encodeURIComponent(id)}`, { userId, signal });
+  return data.note;
+}
+
+export async function updateNote(id, userId, body, signal) {
+  const data = await apiRequest(`/notes/${encodeURIComponent(id)}`, {
+    method: 'PATCH', userId, body, signal,
+  });
+  return data.note;
+}
+
+export function moveNoteToTrash(id, userId, signal) {
+  return apiRequest(`/notes/${encodeURIComponent(id)}`, {
+    method: 'DELETE', userId, signal,
+  });
+}

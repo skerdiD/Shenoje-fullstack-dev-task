@@ -3,6 +3,7 @@ import AppLayout from './components/AppLayout.jsx';
 import { UserProvider, useUser } from './context/UserContext.jsx';
 import { NotesProvider } from './context/NotesContext.jsx';
 import NotesPage from './pages/NotesPage.jsx';
+import NotePage from './pages/NotePage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import PageState from './components/PageState.jsx';
 
@@ -45,7 +46,7 @@ const router = createBrowserRouter([
       { index: true, element: <Navigate to="/notes" replace /> },
       { path: 'notes', element: <NotesPage key="own" kind="own" /> },
       { path: 'notes/shared', element: <NotesPage key="shared" kind="shared" /> },
-      { path: 'notes/:id', element: <PlaceholderPage kind="note" /> },
+      { path: 'notes/:id', element: <NotePage /> },
       { path: 'trash', element: <PlaceholderPage kind="trash" /> },
       { path: '*', element: <PlaceholderPage kind="missing" /> },
     ],
