@@ -4,6 +4,7 @@ import { UserProvider, useUser } from './context/UserContext.jsx';
 import { NotesProvider } from './context/NotesContext.jsx';
 import NotesPage from './pages/NotesPage.jsx';
 import NotePage from './pages/NotePage.jsx';
+import TrashPage from './pages/TrashPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import PageState from './components/PageState.jsx';
 
@@ -47,7 +48,7 @@ const router = createBrowserRouter([
       { path: 'notes', element: <NotesPage key="own" kind="own" /> },
       { path: 'notes/shared', element: <NotesPage key="shared" kind="shared" /> },
       { path: 'notes/:id', element: <NotePage /> },
-      { path: 'trash', element: <PlaceholderPage kind="trash" /> },
+      { path: 'trash', element: <TrashPage /> },
       { path: '*', element: <PlaceholderPage kind="missing" /> },
     ],
   },

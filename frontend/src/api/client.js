@@ -81,3 +81,15 @@ export function moveNoteToTrash(id, userId, signal) {
     method: 'DELETE', userId, signal,
   });
 }
+
+export function restoreTrashedNote(id, userId, signal) {
+  return apiRequest(`/trash/${encodeURIComponent(id)}/restore`, {
+    method: 'POST', userId, signal,
+  });
+}
+
+export function permanentlyDeleteNote(id, userId, signal) {
+  return apiRequest(`/trash/${encodeURIComponent(id)}`, {
+    method: 'DELETE', userId, signal,
+  });
+}
