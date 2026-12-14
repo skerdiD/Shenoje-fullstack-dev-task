@@ -6,7 +6,9 @@ Aplikacion lokal për menaxhimin e shënimeve ekzistuese nga takimet. Përdorues
 
 Janë implementuar të gjitha kërkesat e detyrueshme dhe të tria veçoritë opsionale. Skema e databazës, seed-i, mockup-i dhe README origjinal janë ruajtur.
 
-**Koha e zhvillimit:** rreth 5 ore.
+**Koha e zhvillimit:** Rreth 5 orë.
+
+**Video demonstruese:** [Shiko demonstrimin e aplikacionit](https://drive.google.com/file/d/18i9zIJnhjrVG2_131NddhZTFhZUEqJ6M/view?usp=sharing)
 
 ## 2. Instalimi dhe nisja
 
