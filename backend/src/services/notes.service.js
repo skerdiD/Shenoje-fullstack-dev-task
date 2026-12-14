@@ -1,0 +1,104 @@
+
+import { query } from '../db.js';
+
+export async function getOwnNotes(userId) {
+  const { rows } = await query(
+    `
+      SELECT
+        n.id,
+        n.user_id,
+        n.title,
+        n.meeting_at,
+        n.duration_sec,
+        n.created_at,
+        n.updated_at,
+        COUNT(ns.user_id)::int AS shared_count
+      FROM notes n
+      LEFT JOIN note_shares ns
+        ON ns.note_id = n.id
+      WHERE n.user_id = $1
+        AND NOT EXISTS (
+          SELECT 1
+          FROM trash t
+          WHERE t.note_id = n.id
+        )
+      GROUP BY n.id
+      ORDER BY n.meeting_at DESC, n.id DESC
+    `,
+    [userId]
+  );
+
+  return rows;
+}
+
+export async function getSharedNotes(userId) {
+  const { rows } = await query(
+    `
+      SELECT
+        n.id,
+        n.user_id,
+        n.title,
+        n.meeting_at,
+        n.duration_sec,
+        n.created_at,
+        n.updated_at,
+        u.name AS owner_name,
+        ns.shared_at
+      FROM note_shares ns
+      JOIN notes n
+        ON n.id = ns.note_id
+      JOIN users u
+        ON u.id = n.user_id
+      WHERE ns.user_id = $1
+        AND n.user_id <> $1
+        AND NOT EXISTS (
+          SELECT 1
+          FROM trash t
+          WHERE t.note_id = n.id
+        )
+      ORDER BY n.meeting_at DESC, n.id DESC
+    `,
+    [userId]
+  );
+
+  return rows;
+}
+
+export async function getNoteById(noteId, userId) {
+  const { rows } = await query(
+    `
+      SELECT
+        n.id,
+        n.user_id,
+        n.title,
+        n.body,
+        n.meeting_at,
+        n.duration_sec,
+        n.created_at,
+        n.updated_at,
+        u.name AS owner_name,
+        (n.user_id = $2) AS "isOwner"
+      FROM notes n
+      JOIN users u
+        ON u.id = n.user_id
+      WHERE n.id = $1
+        AND NOT EXISTS (
+          SELECT 1
+          FROM trash t
+          WHERE t.note_id = n.id
+        )
+        AND (
+          n.user_id = $2
+          OR EXISTS (
+            SELECT 1
+            FROM note_shares ns
+            WHERE ns.note_id = n.id
+              AND ns.user_id = $2
+          )
+        )
+    `,
+    [noteId, userId]
+  );
+
+  return rows[0] ?? null;
+}
