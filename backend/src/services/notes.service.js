@@ -143,3 +143,25 @@ export async function updateNote(noteId, userId, data) {
 
   return rows[0] ?? null;
 }
+
+export async function moveNoteToTrash(noteId, userId) {
+  const { rows } = await query(
+    `
+      INSERT INTO trash (user_id, note_id)
+      SELECT n.user_id, n.id
+      FROM notes n
+      WHERE n.id = $1
+        AND n.user_id = $2
+        AND NOT EXISTS (
+          SELECT 1
+          FROM trash t
+          WHERE t.note_id = n.id
+        )
+      ON CONFLICT (note_id) DO NOTHING
+      RETURNING note_id
+    `,
+    [noteId, userId]
+  );
+
+  return rows[0] ?? null;
+}

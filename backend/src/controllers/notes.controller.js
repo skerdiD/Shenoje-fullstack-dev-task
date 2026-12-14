@@ -1,80 +1,22 @@
 
-import { AppError } from '../errors/AppError.js';
-import { validateId } from '../validation/id.validation.js';
-import { validateNoteUpdate } from '../validation/note.validation.js';
+import { Router } from 'express';
+import { requireUser } from '../middleware/auth.js';
 
 import {
-  getOwnNotes,
-  getSharedNotes,
-  getNoteById,
-  updateNote,
-} from '../services/notes.service.js';
+  listOwnNotes,
+  listSharedNotes,
+  getNoteDetails,
+  editNote,
+  trashNote,
+} from '../controllers/notes.controller.js';
 
-export async function listOwnNotes(req, res) {
-  const notes = await getOwnNotes(req.user.id);
+const router = Router();
 
-  return res.status(200).json({
-    success: true,
-    notes,
-  });
-}
+router.get('/', requireUser, listOwnNotes);
+router.get('/shared', requireUser, listSharedNotes);
+router.get('/:id', requireUser, getNoteDetails);
 
-export async function listSharedNotes(req, res) {
-  const notes = await getSharedNotes(req.user.id);
+router.patch('/:id', requireUser, editNote);
+router.delete('/:id', requireUser, trashNote);
 
-  return res.status(200).json({
-    success: true,
-    notes,
-  });
-}
-
-export async function getNoteDetails(req, res) {
-  const noteId = validateId(req.params.id);
-
-  const note = await getNoteById(
-    noteId,
-    req.user.id
-  );
-
-  if (!note) {
-    throw new AppError(404, 'Shënimi nuk u gjet.');
-  }
-
-  return res.status(200).json({
-    success: true,
-    note,
-  });
-}
-
-export async function editNote(req, res) {
-  const noteId = validateId(req.params.id);
-  const data = validateNoteUpdate(req.body);
-  const userId = req.user.id;
-
-  const updatedNote = await updateNote(
-    noteId,
-    userId,
-    data
-  );
-
-  if (!updatedNote) {
-    const visibleNote = await getNoteById(
-      noteId,
-      userId
-    );
-
-    if (visibleNote && !visibleNote.isOwner) {
-      throw new AppError(
-        403,
-        'Nuk keni leje për të ndryshuar këtë shënim.'
-      );
-    }
-
-    throw new AppError(404, 'Shënimi nuk u gjet.');
-  }
-
-  return res.status(200).json({
-    success: true,
-    note: updatedNote,
-  });
-}
+export default router;
