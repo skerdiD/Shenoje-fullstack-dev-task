@@ -102,3 +102,44 @@ export async function getNoteById(noteId, userId) {
 
   return rows[0] ?? null;
 }
+
+
+export async function updateNote(noteId, userId, data) {
+  const { rows } = await query(
+    `
+      UPDATE notes n
+      SET
+        title = COALESCE($3, n.title),
+        body = COALESCE($4, n.body),
+        updated_at = NOW()
+      FROM users u
+      WHERE n.id = $1
+        AND n.user_id = $2
+        AND u.id = n.user_id
+        AND NOT EXISTS (
+          SELECT 1
+          FROM trash t
+          WHERE t.note_id = n.id
+        )
+      RETURNING
+        n.id,
+        n.user_id,
+        n.title,
+        n.body,
+        n.meeting_at,
+        n.duration_sec,
+        n.created_at,
+        n.updated_at,
+        u.name AS owner_name,
+        TRUE AS "isOwner"
+    `,
+    [
+      noteId,
+      userId,
+      data.title ?? null,
+      data.body ?? null,
+    ]
+  );
+
+  return rows[0] ?? null;
+}

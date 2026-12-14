@@ -14,6 +14,7 @@ export function errorHandler(err, _req, res, next) {
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,
+      ...(err.errors && { errors: err.errors }),
     });
   }
 
@@ -31,8 +32,12 @@ export function errorHandler(err, _req, res, next) {
     });
   }
 
-  if (['encoding.unsupported', 'charset.unsupported',
-       'request.aborted', 'request.size.invalid'].includes(err.type)) {
+  if ([
+    'encoding.unsupported',
+    'charset.unsupported',
+    'request.aborted',
+    'request.size.invalid',
+  ].includes(err.type)) {
     return res.status(400).json({
       success: false,
       message: 'Kërkesa nuk është e vlefshme.',
