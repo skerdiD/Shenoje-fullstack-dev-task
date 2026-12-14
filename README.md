@@ -1,5 +1,9 @@
 # Full-Stack Take-Home: Shënime Takimesh
 
+> Implementation details, setup instructions, technical
+> decisions, and testing information are available in
+> [NOTES.md](./NOTES.md).
+
 Si kandidat i përzgjedhur për rolin e fullstack developer, faza e radhës përfshin një task të shkurtër teknik. Task-u vijon më poshtë:
 
 Do të zhvilloni një web app local, duke përdorur **React** dhe **TailwindCSS** për sa i përket pjesës së frontend-it, dhe **Node.js** me **Express** për zhvillimin e backend-it. Databaza është në Postgres dhe arkitektura e saj është e ndërtuar dhe mbushur me të dhëna test. Kjo strukturë është tashmë e ndërtuar, ndaj nuk është e nevojshme të bëni set-up libraritë. Nëse preferoni frameworks apo librari të tjera zhvillimi, jeni të lirë ti përdorni.

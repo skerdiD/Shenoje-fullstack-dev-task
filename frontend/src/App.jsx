@@ -1,31 +1,59 @@
-import { useEffect, useState } from 'react';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import AppLayout from './components/AppLayout.jsx';
+import { UserProvider, useUser } from './context/UserContext.jsx';
+import { NotesProvider } from './context/NotesContext.jsx';
+import NotesPage from './pages/NotesPage.jsx';
+import NotePage from './pages/NotePage.jsx';
+import TrashPage from './pages/TrashPage.jsx';
+import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import PageState from './components/PageState.jsx';
 
-// Starter screen: proves the frontend, backend and database are wired up.
-// Replace it with your app.
-export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
+function Application() {
+  const { selectedUser, loading, error, refreshUsers } = useUser();
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(setHealth)
-      .catch((e) => setError(e.message));
-  }, []);
+  if (loading || error || !selectedUser) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="mb-6 text-xl font-semibold">Shënime Takimesh</h1>
+        <PageState
+          loading={loading}
+          error={error}
+          onRetry={refreshUsers}
+          title="Nuk ka përdorues"
+          description="Nuk ka përdorues të disponueshëm për të hapur aplikacionin."
+        />
+      </main>
+    );
+  }
 
+  // A new provider also resets page state and cancels the previous user's requests.
   return (
-    <main className="mx-auto max-w-xl p-10">
-      <h1 className="text-2xl font-semibold">Shënime Takimesh</h1>
-      <p className="mt-2 text-slate-600">Starter is running. Read the README, then build the app.</p>
-      <div className="mt-6 rounded-lg border border-slate-200 bg-white p-4 text-sm">
-        {error && <span className="text-red-600">API not reachable: {error}</span>}
-        {!error && !health && <span className="text-slate-500">Checking API…</span>}
-        {health && (
-          <span className="text-emerald-700">
-            API and database OK: {health.notes} notes seeded.
-          </span>
-        )}
-      </div>
-    </main>
+    <NotesProvider key={selectedUser.id} userId={selectedUser.id}>
+      <AppLayout />
+    </NotesProvider>
   );
+}
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <UserProvider><Application /></UserProvider>,
+    errorElement: (
+      <main className="mx-auto max-w-xl p-6">
+        <PageState error={{ message: 'Faqja nuk mund të shfaqet. Ju lutemi ringarkoni aplikacionin.' }} onRetry={() => window.location.reload()} />
+      </main>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/notes" replace /> },
+      { path: 'notes', element: <NotesPage key="own" kind="own" /> },
+      { path: 'notes/shared', element: <NotesPage key="shared" kind="shared" /> },
+      { path: 'notes/:id', element: <NotePage /> },
+      { path: 'trash', element: <TrashPage /> },
+      { path: '*', element: <PlaceholderPage /> },
+    ],
+  },
+]);
+
+export default function App() {
+  return <RouterProvider router={router} />;
 }
